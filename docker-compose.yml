@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  ab-email-report:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ab-email-report
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    volumes:
+      # Mount local actual-data cache directory (read-write)
+      # The API downloads and caches budget data here when connecting to the server
+      - ./actual-data:/app/actual-data
+    environment:
+      - NODE_ENV=production
+      - TZ=America/New_York
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
