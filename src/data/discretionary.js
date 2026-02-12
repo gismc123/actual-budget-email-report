@@ -69,7 +69,7 @@ async function getDiscretionarySummary() {
 
     monthlyTotals.push({
       month: monthKey,
-      total: Math.abs((data || 0) / 100),
+      total: Math.abs(data || 0),
     });
   }
 
@@ -91,7 +91,7 @@ async function getDiscretionarySummary() {
         .calculate({ $sum: '$amount' })
     );
 
-    const amount = Math.abs((data || 0) / 100);
+    const amount = Math.abs(data || 0);
     if (amount > 0) {
       currentMonthBreakdown.push({ category: name, amount });
     }

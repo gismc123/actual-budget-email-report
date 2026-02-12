@@ -48,10 +48,10 @@ async function getIncomeSummary() {
         .calculate({ $sum: '$amount' })
     );
 
-    // Income amounts are positive in Actual
+    // Income amounts are positive in Actual; keep in cents
     months.push({
       month: monthKey,
-      total: (data || 0) / 100,
+      total: data || 0,
     });
   }
 

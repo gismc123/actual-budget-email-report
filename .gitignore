@@ -10,6 +10,9 @@ actual-data/
 # Project plan (contains PII — internal only)
 project-plan.md
 
+# Test output files
+test-email-output.html
+
 # OS artifacts
 .DS_Store
 Thumbs.db

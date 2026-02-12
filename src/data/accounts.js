@@ -3,7 +3,7 @@ const api = require('@actual-app/api');
 /**
  * Fetch all account balances and compute net worth.
  * Returns: { accounts: [{ name, balance, type, closed }], netWorth }
- * Note: Actual stores amounts as integers (cents). We convert to dollars here.
+ * Note: Actual stores amounts as integers (cents). Keep in cents; formatter will convert to dollars.
  */
 async function getAccountBalances() {
   const accounts = await api.getAccounts();
@@ -14,7 +14,7 @@ async function getAccountBalances() {
     results.push({
       id: acct.id,
       name: acct.name,
-      balance: balanceInt / 100,
+      balance: balanceInt,
       type: acct.type || null,
       closed: acct.closed || false,
       offbudget: acct.offbudget || false,

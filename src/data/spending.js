@@ -28,10 +28,10 @@ async function getSpendingSummary() {
         .calculate({ $sum: '$amount' })
     );
 
-    // Spending is negative in Actual, so we negate to get positive
+    // Spending is negative in Actual, so we negate to get positive; keep in cents
     months.push({
       month: monthKey,
-      total: Math.abs((data || 0) / 100),
+      total: Math.abs(data || 0),
     });
   }
 

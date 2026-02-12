@@ -6,7 +6,8 @@
     "start": "node src/index.js",
     "test:connection": "node scripts/test-connection.js",
     "test:email": "node scripts/test-email.js",
-    "test:data": "node scripts/test-data.js"
+    "test:data": "node scripts/test-data.js",
+    "test:render": "node scripts/test-render.js"
   },
   "keywords": [
     "actual-budget",

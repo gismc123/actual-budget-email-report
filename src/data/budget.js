@@ -23,10 +23,9 @@ async function getBudgetSummary() {
     }
   }
 
-  // Convert from integer (cents) to dollars
-  totalBudgeted = totalBudgeted / 100;
+  // Keep values in cents; formatter will convert to dollars
   // Spent is negative in Actual, so we negate to get a positive number
-  totalSpent = Math.abs(totalSpent / 100);
+  totalSpent = Math.abs(totalSpent);
   const remaining = totalBudgeted - totalSpent;
 
   const percentUsed = totalBudgeted > 0
