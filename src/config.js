@@ -15,6 +15,22 @@ function parseList(value) {
   return value.split(',').map(item => item.trim()).filter(Boolean);
 }
 
+function parseShortcuts() {
+  const shortcuts = {};
+  // Parse RECIPIENT_SHORTCUTS in format: "shortcut1=email1@example.com,shortcut2=email2@example.com"
+  const shortcutsEnv = process.env.RECIPIENT_SHORTCUTS || '';
+  if (shortcutsEnv) {
+    const pairs = shortcutsEnv.split(',').map(p => p.trim());
+    for (const pair of pairs) {
+      const [shortcut, email] = pair.split('=').map(s => s.trim());
+      if (shortcut && email) {
+        shortcuts[shortcut.toLowerCase()] = email;
+      }
+    }
+  }
+  return shortcuts;
+}
+
 const config = {
   actual: {
     serverURL: required('ACTUAL_SERVER_URL'),
@@ -34,6 +50,8 @@ const config = {
   },
 
   recipients: parseList(required('EMAIL_RECIPIENTS')),
+
+  recipientShortcuts: parseShortcuts(),
 
   schedule: {
     cron: process.env.CRON_SCHEDULE || '0 9 * * 2,4,6',
