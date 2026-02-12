@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Dependencies
+node_modules/
+
+# Actual Budget local cache
+actual-data/
+
+# Project plan (contains PII — internal only)
+project-plan.md
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

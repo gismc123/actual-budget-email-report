@@ -1,0 +1,25 @@
+{
+  "name": "actual-budget-email-report",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test:connection": "node scripts/test-connection.js",
+    "test:email": "node scripts/test-email.js"
+  },
+  "keywords": [
+    "actual-budget",
+    "email-reports",
+    "personal-finance",
+    "budget-tracker"
+  ],
+  "author": "",
+  "license": "MIT",
+  "description": "Automated financial reporting system that extracts data from Actual Budget and delivers rich HTML email reports.",
+  "dependencies": {
+    "@actual-app/api": "^26.2.0",
+    "dotenv": "^17.3.0",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^8.0.1"
+  }
+}
