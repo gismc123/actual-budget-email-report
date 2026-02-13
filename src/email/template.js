@@ -8,6 +8,7 @@ const {
   formatMonth,
   formatMonthShort,
   formatReportDate,
+  formatDate,
   formatPercent,
   getBudgetColor,
   getAmountColor,
@@ -52,11 +53,18 @@ const styles = {
  */
 function renderHeader() {
   const greetingName = config.greetingName || 'there';
+  const actualBudgetUrl = process.env.ACTUAL_BUDGET_URL || 'https://actualbudget.nexmolab.us/budget';
+
   return `
     <div style="${styles.header}">
       <h1 style="${styles.headerTitle}">Budget Report</h1>
       <p style="${styles.headerDate}">${formatReportDate()}</p>
       <p style="${styles.greeting}">Good morning, ${greetingName}</p>
+      <p style="margin: 16px 0 0 0;">
+        <a href="${actualBudgetUrl}" style="display: inline-block; background-color: rgba(255, 255, 255, 0.2); color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; font-size: 14px; border: 1px solid rgba(255, 255, 255, 0.3); transition: background-color 0.2s;" target="_blank">
+          📊 Open Actual Budget
+        </a>
+      </p>
     </div>
   `;
 }
@@ -71,9 +79,26 @@ function renderAccountBalances(accountsData) {
     .filter(acc => !acc.closed && !acc.offbudget)
     .map(acc => {
       const color = getAmountColor(acc.balance);
+
+      // Format last transaction info
+      let lastTxnInfo = '<span style="color: #9ca3af; font-size: 12px;">No transactions</span>';
+      if (acc.lastTransaction) {
+        const txn = acc.lastTransaction;
+        const txnDate = formatDate(txn.date);
+        const txnAmount = formatCurrency(txn.amount);
+        const txnColor = getAmountColor(txn.amount);
+        lastTxnInfo = `
+          <div style="font-size: 12px; color: #6b7280; line-height: 1.4;">
+            <div style="margin-bottom: 2px;">${txn.description}</div>
+            <div style="color: #9ca3af;">${txnDate} • <span style="color: ${txnColor};">${txnAmount}</span></div>
+          </div>
+        `;
+      }
+
       return `
         <tr>
           <td style="${styles.td}">${acc.name}</td>
+          <td style="${styles.td}">${lastTxnInfo}</td>
           <td style="${styles.tdRight}; color: ${color}; font-weight: 600;">${formatCurrency(acc.balance)}</td>
         </tr>
       `;
@@ -89,13 +114,14 @@ function renderAccountBalances(accountsData) {
         <thead>
           <tr>
             <th style="${styles.th}">Account</th>
+            <th style="${styles.th}">Last Transaction</th>
             <th style="${styles.thRight}">Balance</th>
           </tr>
         </thead>
         <tbody>
           ${accountRows}
           <tr style="${styles.totalRow}">
-            <td style="${styles.tdBold}">Net Worth</td>
+            <td style="${styles.tdBold}" colspan="2">Net Worth</td>
             <td style="${styles.tdRight}; color: ${netWorthColor}; font-weight: 700; font-size: 16px;">${formatCurrency(netWorth)}</td>
           </tr>
         </tbody>
@@ -268,7 +294,7 @@ function renderDiscretionary(discretionaryData) {
   // Current month breakdown by category
   const categoryRows = currentMonthBreakdown.map(cat => `
     <tr>
-      <td style="${styles.td}">${cat.name}</td>
+      <td style="${styles.td}">${cat.category}</td>
       <td style="${styles.tdRight}">${formatCurrency(cat.amount)}</td>
     </tr>
   `).join('');

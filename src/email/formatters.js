@@ -75,6 +75,22 @@ function formatSubjectDate() {
 }
 
 /**
+ * Formats a date string (YYYY-MM-DD) to a readable format
+ * @param {string} dateStr - Date string in format YYYY-MM-DD
+ * @returns {string} Formatted date (e.g., "Feb 12, 2026")
+ */
+function formatDate(dateStr) {
+  if (!dateStr) return 'N/A';
+  const [year, month, day] = dateStr.split('-');
+  const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
+
+/**
  * Formats a percentage
  * @param {number} percent - Percentage value (0-100+)
  * @param {number} decimals - Number of decimal places (default: 1)
@@ -189,6 +205,7 @@ module.exports = {
   formatMonthShort,
   formatReportDate,
   formatSubjectDate,
+  formatDate,
   formatPercent,
   getBudgetColor,
   getAmountColor,

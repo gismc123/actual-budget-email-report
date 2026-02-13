@@ -9,6 +9,7 @@ const { gatherReportData } = require('./data');
 const { renderReport } = require('./email/render');
 const { sendReport, resolveRecipients } = require('./email/sender');
 const config = require('./config');
+const logger = require('./logger');
 
 /**
  * Parse command line arguments
@@ -91,52 +92,51 @@ CONFIGURATION:
  * Send a report immediately (manual trigger)
  */
 async function sendNow(recipientArg = null) {
-  console.log('\n========================================');
-  console.log('Manual Report Trigger');
-  console.log('========================================\n');
+  const workflowStart = Date.now();
+
+  logger.startOperation('Manual Report Trigger');
 
   try {
     // Step 1: Determine recipients
     let recipients = null;
     if (recipientArg) {
-      console.log('Resolving recipients...');
+      logger.info('Resolving recipients...');
       recipients = resolveRecipients(recipientArg);
-      console.log(`✓ Sending to: ${recipients.join(', ')}\n`);
+      logger.success(`Sending to: ${recipients.join(', ')}`);
     } else {
-      console.log(`Using default recipients: ${config.recipients.join(', ')}\n`);
+      logger.info(`Using default recipients: ${config.recipients.join(', ')}`);
     }
 
     // Step 2: Gather data
-    console.log('[1/3] Gathering report data from Actual Budget...');
+    logger.info('[1/3] Gathering report data from Actual Budget...');
+    const dataStart = Date.now();
     const data = await gatherReportData();
-    console.log('✓ Data gathered successfully\n');
+    const dataTime = Date.now() - dataStart;
+    logger.success(`Data gathered successfully in ${(dataTime / 1000).toFixed(2)}s`);
 
     // Step 3: Render email
-    console.log('[2/3] Rendering email...');
+    logger.info('[2/3] Rendering email...');
+    const renderStart = Date.now();
     const { html, text, subject } = renderReport(data);
-    console.log('✓ Email rendered successfully\n');
+    const renderTime = Date.now() - renderStart;
+    logger.success(`Email rendered successfully in ${(renderTime / 1000).toFixed(2)}s`);
 
     // Step 4: Send email
-    console.log('[3/3] Sending email...');
+    logger.info('[3/3] Sending email...');
+    const sendStart = Date.now();
     await sendReport(html, text, subject, recipients);
-    console.log('✓ Report sent successfully\n');
+    const sendTime = Date.now() - sendStart;
+    logger.success(`Report sent successfully in ${(sendTime / 1000).toFixed(2)}s`);
 
-    console.log('========================================');
-    console.log('Manual report completed successfully!');
-    console.log('========================================\n');
+    const totalTime = Date.now() - workflowStart;
+    logger.endOperation('Manual Report Trigger', totalTime);
 
     process.exit(0);
 
   } catch (error) {
-    console.error('\n========================================');
-    console.error('✗ Manual report failed!');
-    console.error('========================================');
-    console.error('Error:', error.message);
-    if (error.stack) {
-      console.error('\nStack trace:');
-      console.error(error.stack);
-    }
-    console.error('\n');
+    const totalTime = Date.now() - workflowStart;
+    logger.error('Manual report generation failed', error);
+    logger.endOperation(`Manual Report Trigger (FAILED after ${(totalTime / 1000).toFixed(2)}s)`);
     process.exit(1);
   }
 }
@@ -157,21 +157,21 @@ async function main() {
   }
 
   // Scheduled mode
-  console.log('Mode: Scheduled execution');
-  console.log();
+  logger.info('Mode: Scheduled execution');
+  console.log(); // Blank line for readability
 
   try {
     const task = startScheduler();
 
     // Graceful shutdown handlers
     process.on('SIGTERM', () => {
-      console.log('\nReceived SIGTERM signal, shutting down gracefully...');
+      logger.warn('Received SIGTERM signal, shutting down gracefully...');
       task.stop();
       process.exit(0);
     });
 
     process.on('SIGINT', () => {
-      console.log('\nReceived SIGINT signal, shutting down gracefully...');
+      logger.warn('Received SIGINT signal, shutting down gracefully...');
       task.stop();
       process.exit(0);
     });
@@ -180,7 +180,7 @@ async function main() {
     process.stdin.resume();
 
   } catch (error) {
-    console.error('Failed to start scheduler:', error.message);
+    logger.error('Failed to start scheduler', error);
     process.exit(1);
   }
 }

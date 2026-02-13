@@ -5,6 +5,7 @@
 
 const cron = require('node-cron');
 const config = require('./config');
+const logger = require('./logger');
 const { gatherReportData } = require('./data');
 const { renderReport } = require('./email/render');
 const { sendReport } = require('./email/sender');
@@ -13,40 +14,42 @@ const { sendReport } = require('./email/sender');
  * Execute the report generation and sending workflow
  */
 async function generateAndSendReport() {
-  console.log('\n========================================');
-  console.log('Starting scheduled budget report...');
-  console.log('========================================\n');
+  const workflowStart = Date.now();
+
+  logger.startOperation('Budget Report Generation');
 
   try {
     // Step 1: Gather data
-    console.log('[1/3] Gathering report data from Actual Budget...');
+    logger.info('[1/3] Gathering report data from Actual Budget...');
+    const dataStart = Date.now();
     const data = await gatherReportData();
-    console.log('✓ Data gathered successfully\n');
+    const dataTime = Date.now() - dataStart;
+    logger.success(`Data gathered successfully in ${(dataTime / 1000).toFixed(2)}s`);
 
     // Step 2: Render email
-    console.log('[2/3] Rendering email...');
+    logger.info('[2/3] Rendering email...');
+    const renderStart = Date.now();
     const { html, text, subject } = renderReport(data);
-    console.log('✓ Email rendered successfully\n');
+    const renderTime = Date.now() - renderStart;
+    logger.success(`Email rendered successfully in ${(renderTime / 1000).toFixed(2)}s`, {
+      htmlSize: `${(html.length / 1024).toFixed(1)} KB`,
+      textSize: `${(text.length / 1024).toFixed(1)} KB`
+    });
 
     // Step 3: Send email
-    console.log('[3/3] Sending email...');
+    logger.info('[3/3] Sending email...');
+    const sendStart = Date.now();
     await sendReport(html, text, subject);
-    console.log('✓ Report sent successfully\n');
+    const sendTime = Date.now() - sendStart;
+    logger.success(`Report sent successfully in ${(sendTime / 1000).toFixed(2)}s`);
 
-    console.log('========================================');
-    console.log('Scheduled report completed successfully!');
-    console.log('========================================\n');
+    const totalTime = Date.now() - workflowStart;
+    logger.endOperation('Budget Report Generation', totalTime);
 
   } catch (error) {
-    console.error('\n========================================');
-    console.error('✗ Scheduled report failed!');
-    console.error('========================================');
-    console.error('Error:', error.message);
-    if (error.stack) {
-      console.error('\nStack trace:');
-      console.error(error.stack);
-    }
-    console.error('\n');
+    const totalTime = Date.now() - workflowStart;
+    logger.error('Budget report generation failed', error);
+    logger.endOperation(`Budget Report Generation (FAILED after ${(totalTime / 1000).toFixed(2)}s)`);
   }
 }
 
@@ -55,11 +58,10 @@ async function generateAndSendReport() {
  * @returns {Object} The cron task instance
  */
 function startScheduler() {
-  console.log('Starting cron scheduler...');
-  console.log(`Schedule: ${config.schedule.cron}`);
-  console.log(`Timezone: ${config.schedule.timezone}`);
-  console.log(`Recipients: ${config.recipients.join(', ')}`);
-  console.log();
+  logger.info('Starting cron scheduler...');
+  logger.info(`Schedule: ${config.schedule.cron}`);
+  logger.info(`Timezone: ${config.schedule.timezone}`);
+  logger.info(`Recipients: ${config.recipients.join(', ')}`);
 
   // Validate cron expression
   if (!cron.validate(config.schedule.cron)) {
@@ -75,8 +77,9 @@ function startScheduler() {
     }
   );
 
-  console.log('✓ Scheduler started successfully');
-  console.log('  Waiting for next scheduled run...\n');
+  logger.success('Scheduler started successfully');
+  logger.info('Waiting for next scheduled run...');
+  console.log(''); // Add blank line for readability
 
   return task;
 }
