@@ -53,18 +53,18 @@ const styles = {
  */
 function renderHeader() {
   const greetingName = config.greetingName || 'there';
-  const actualBudgetUrl = process.env.ACTUAL_BUDGET_URL || 'https://actualbudget.nexmolab.us/budget';
+  const actualBudgetUrl = process.env.ACTUAL_BUDGET_URL || '';
 
   return `
     <div style="${styles.header}">
       <h1 style="${styles.headerTitle}">Budget Report</h1>
       <p style="${styles.headerDate}">${formatReportDate()}</p>
       <p style="${styles.greeting}">Good morning, ${greetingName}</p>
-      <p style="margin: 16px 0 0 0;">
+      ${actualBudgetUrl ? `<p style="margin: 16px 0 0 0;">
         <a href="${actualBudgetUrl}" style="display: inline-block; background-color: rgba(255, 255, 255, 0.2); color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; font-size: 14px; border: 1px solid rgba(255, 255, 255, 0.3); transition: background-color 0.2s;" target="_blank">
           📊 Open Actual Budget
         </a>
-      </p>
+      </p>` : ''}
     </div>
   `;
 }
