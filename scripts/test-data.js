@@ -32,24 +32,17 @@ async function main() {
     console.log(`  Used: ${data.budget.percentUsed}%`);
     console.log(`  Verdict: ${data.budget.verdict}`);
 
-    // 3. Income Summary
-    console.log('\n--- Income (Rolling 3 Months + Current) ---');
-    for (const m of data.income.months) {
-      console.log(`  ${m.month}: $${m.total.toFixed(2)}`);
+    // 3. Financial Summary (Income, Spending, Savings)
+    console.log('\n--- Financial Summary (Rolling 3 Months + Current) ---');
+    for (const m of data.financialSummary.months) {
+      console.log(`  ${m.month}:`);
+      console.log(`    Income:   $${m.income.toFixed(2)}`);
+      console.log(`    Spent:    $${m.spent.toFixed(2)}`);
+      console.log(`    Savings:  $${m.savings.toFixed(2)}`);
     }
 
-    // 4. Spending Summary
-    console.log('\n--- Total Spending (Rolling 3 Months + Current) ---');
-    for (const m of data.spending.months) {
-      console.log(`  ${m.month}: $${m.total.toFixed(2)}`);
-    }
-
-    // 5. Discretionary Spending
-    console.log('\n--- Discretionary Spending ---');
-    console.log('  Monthly Totals:');
-    for (const m of data.discretionary.monthlyTotals) {
-      console.log(`    ${m.month}: $${m.total.toFixed(2)}`);
-    }
+    // 4. Personal & Entertainment Spending
+    console.log('\n--- Personal & Entertainment Spending ---');
     console.log('  Current Month Breakdown:');
     for (const item of data.discretionary.currentMonthBreakdown) {
       console.log(`    ${item.category}: $${item.amount.toFixed(2)}`);

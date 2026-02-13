@@ -3,8 +3,7 @@ const config = require('../config');
 const logger = require('../logger');
 const { getAccountBalances } = require('./accounts');
 const { getBudgetSummary } = require('./budget');
-const { getIncomeSummary } = require('./income');
-const { getSpendingSummary } = require('./spending');
+const { getFinancialSummary } = require('./financialSummary');
 const { getDiscretionarySummary } = require('./discretionary');
 
 /**
@@ -53,17 +52,13 @@ async function gatherReportData() {
     const budget = await getBudgetSummary();
     logger.success('Budget summary retrieved');
 
-    logger.info('Fetching income summary...');
-    const income = await getIncomeSummary();
-    logger.success(`Income summary retrieved (${income.months.length} months)`);
+    logger.info('Fetching financial summary (income, spending, savings)...');
+    const financialSummary = await getFinancialSummary();
+    logger.success(`Financial summary retrieved (${financialSummary.months.length} months)`);
 
-    logger.info('Fetching spending summary...');
-    const spending = await getSpendingSummary();
-    logger.success(`Spending summary retrieved (${spending.months.length} months)`);
-
-    logger.info('Fetching discretionary spending...');
+    logger.info('Fetching personal & entertainment spending...');
     const discretionary = await getDiscretionarySummary();
-    logger.success('Discretionary spending retrieved');
+    logger.success('Personal & entertainment spending retrieved');
 
     const duration = Date.now() - startTime;
     logger.success(`Data extraction complete in ${(duration / 1000).toFixed(2)}s`);
@@ -72,8 +67,7 @@ async function gatherReportData() {
       generatedAt: new Date(),
       accounts,
       budget,
-      income,
-      spending,
+      financialSummary,
       discretionary,
     };
   } catch (error) {

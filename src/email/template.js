@@ -190,74 +190,39 @@ function renderBudgetSummary(budgetData) {
 }
 
 /**
- * Generates the income summary section
+ * Generates the combined financial summary section (income, spending, savings)
  */
-function renderIncome(incomeData) {
-  const { months } = incomeData;
+function renderFinancialSummary(financialData) {
+  const { months } = financialData;
 
   const rows = months.map((m, idx) => {
-    const trend = idx > 0 ? getTrendIndicator(m.total, months[idx - 1].total) : '';
+    const savingsTrend = idx > 0 ? getTrendIndicator(m.savings, months[idx - 1].savings) : '';
     const isCurrent = idx === months.length - 1;
     const style = isCurrent ? `${styles.td}; background-color: #eff6ff;` : styles.td;
     const styleRight = isCurrent ? `${styles.tdRight}; background-color: #eff6ff;` : styles.tdRight;
+    const savingsColor = m.savings >= 0 ? '#059669' : '#dc2626';
 
     return `
       <tr>
         <td style="${style}">${formatMonthShort(m.month)}${isCurrent ? ' (MTD)' : ''}</td>
-        <td style="${styleRight}">${formatCurrency(m.total)}</td>
-        <td style="${styles.tdRight}">${trend}</td>
+        <td style="${styleRight}">${formatCurrency(m.income)}</td>
+        <td style="${styleRight}">${formatCurrency(m.spent)}</td>
+        <td style="${styleRight}; color: ${savingsColor}; font-weight: 600;">${formatCurrency(m.savings)}</td>
+        <td style="${styles.tdRight}">${savingsTrend}</td>
       </tr>
     `;
   }).join('');
 
   return `
     <div style="${styles.section}">
-      <h2 style="${styles.sectionTitle}">📈 Income — Rolling 3-Month Summary</h2>
+      <h2 style="${styles.sectionTitle}">💰 Financial Summary — Rolling 3-Month</h2>
       <table style="${styles.table}">
         <thead>
           <tr>
             <th style="${styles.th}">Month</th>
-            <th style="${styles.thRight}">Total Income</th>
-            <th style="${styles.thRight}">Trend</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-/**
- * Generates the spending summary section
- */
-function renderSpending(spendingData) {
-  const { months } = spendingData;
-
-  const rows = months.map((m, idx) => {
-    const trend = idx > 0 ? getSpendingTrendIndicator(m.total, months[idx - 1].total) : '';
-    const isCurrent = idx === months.length - 1;
-    const style = isCurrent ? `${styles.td}; background-color: #eff6ff;` : styles.td;
-    const styleRight = isCurrent ? `${styles.tdRight}; background-color: #eff6ff;` : styles.tdRight;
-
-    return `
-      <tr>
-        <td style="${style}">${formatMonthShort(m.month)}${isCurrent ? ' (MTD)' : ''}</td>
-        <td style="${styleRight}">${formatCurrency(m.total)}</td>
-        <td style="${styles.tdRight}">${trend}</td>
-      </tr>
-    `;
-  }).join('');
-
-  return `
-    <div style="${styles.section}; background-color: #fafafa;">
-      <h2 style="${styles.sectionTitle}">💳 Total Spending — Rolling 3-Month Summary</h2>
-      <table style="${styles.table}">
-        <thead>
-          <tr>
-            <th style="${styles.th}">Month</th>
-            <th style="${styles.thRight}">Total Spent</th>
+            <th style="${styles.thRight}">Income</th>
+            <th style="${styles.thRight}">Spent</th>
+            <th style="${styles.thRight}">Savings</th>
             <th style="${styles.thRight}">Trend</th>
           </tr>
         </thead>
@@ -273,65 +238,44 @@ function renderSpending(spendingData) {
  * Generates the discretionary spending section
  */
 function renderDiscretionary(discretionaryData) {
-  const { monthlyTotals, currentMonthBreakdown } = discretionaryData;
+  const { currentMonthBreakdown } = discretionaryData;
 
-  // Monthly totals table
-  const monthRows = monthlyTotals.map((m, idx) => {
-    const trend = idx > 0 ? getSpendingTrendIndicator(m.total, monthlyTotals[idx - 1].total) : '';
-    const isCurrent = idx === monthlyTotals.length - 1;
-    const style = isCurrent ? `${styles.td}; background-color: #eff6ff;` : styles.td;
-    const styleRight = isCurrent ? `${styles.tdRight}; background-color: #eff6ff;` : styles.tdRight;
+  // Find the maximum amount for scaling the bars
+  const maxAmount = Math.max(...currentMonthBreakdown.map(cat => cat.amount), 1);
+
+  // Generate bar chart rows
+  const barRows = currentMonthBreakdown.map(cat => {
+    const percentage = (cat.amount / maxAmount) * 100;
+    const barWidth = Math.max(percentage, 2); // Minimum 2% width for visibility
 
     return `
       <tr>
-        <td style="${style}">${formatMonthShort(m.month)}${isCurrent ? ' (MTD)' : ''}</td>
-        <td style="${styleRight}">${formatCurrency(m.total)}</td>
-        <td style="${styles.tdRight}">${trend}</td>
+        <td style="${styles.td}; width: 40%;">${cat.category}</td>
+        <td style="padding: 12px; border-bottom: 1px solid #f3f4f6;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="flex: 1; background-color: #f3f4f6; border-radius: 4px; height: 24px; position: relative; overflow: hidden;">
+              <div style="background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%); height: 100%; width: ${barWidth.toFixed(1)}%; border-radius: 4px; transition: width 0.3s ease;"></div>
+            </div>
+            <div style="min-width: 100px; text-align: right; font-weight: 600; color: #111827; font-size: 14px;">${formatCurrency(cat.amount)}</div>
+          </div>
+        </td>
       </tr>
     `;
   }).join('');
 
-  // Current month breakdown by category
-  const categoryRows = currentMonthBreakdown.map(cat => `
-    <tr>
-      <td style="${styles.td}">${cat.category}</td>
-      <td style="${styles.tdRight}">${formatCurrency(cat.amount)}</td>
-    </tr>
-  `).join('');
-
-  const currentTotal = monthlyTotals[monthlyTotals.length - 1]?.total || 0;
+  const total = currentMonthBreakdown.reduce((sum, cat) => sum + cat.amount, 0);
 
   return `
-    <div style="${styles.section}">
-      <h2 style="${styles.sectionTitle}">🛍️ Discretionary Spending</h2>
-
-      <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 600; color: #374151;">Monthly Totals</h3>
-      <table style="${styles.table}; margin-bottom: 24px;">
-        <thead>
-          <tr>
-            <th style="${styles.th}">Month</th>
-            <th style="${styles.thRight}">Total</th>
-            <th style="${styles.thRight}">Trend</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${monthRows}
-        </tbody>
-      </table>
-
-      <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 600; color: #374151;">Current Month Breakdown</h3>
+    <div style="${styles.section}; background-color: #fafafa;">
+      <h2 style="${styles.sectionTitle}">🎯 Personal & Entertainment — Current Month</h2>
       <table style="${styles.table}">
-        <thead>
-          <tr>
-            <th style="${styles.th}">Category</th>
-            <th style="${styles.thRight}">Spent</th>
-          </tr>
-        </thead>
         <tbody>
-          ${categoryRows}
+          ${barRows}
           <tr style="${styles.totalRow}">
-            <td style="${styles.tdBold}">Total Discretionary</td>
-            <td style="${styles.tdRight}; color: #dc2626; font-weight: 700; font-size: 16px;">${formatCurrency(currentTotal)}</td>
+            <td style="${styles.tdBold}">Total</td>
+            <td style="padding: 12px; background-color: #f9fafb;">
+              <div style="text-align: right; color: #dc2626; font-weight: 700; font-size: 16px;">${formatCurrency(total)}</div>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -371,9 +315,7 @@ function generateHTML(data) {
     <div style="${styles.divider}"></div>
     ${renderBudgetSummary(data.budget)}
     <div style="${styles.divider}"></div>
-    ${renderIncome(data.income)}
-    <div style="${styles.divider}"></div>
-    ${renderSpending(data.spending)}
+    ${renderFinancialSummary(data.financialSummary)}
     <div style="${styles.divider}"></div>
     ${renderDiscretionary(data.discretionary)}
     <div style="${styles.divider}"></div>
