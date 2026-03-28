@@ -29,7 +29,7 @@ Get a clear snapshot of your financial position delivered to your inbox: account
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/actual-budget-email-report.git
+git clone https://github.com/gismc123/actual-budget-email-report.git
 cd actual-budget-email-report
 ```
 
